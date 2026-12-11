@@ -119,9 +119,24 @@ RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
 |------|------|------|
 | LAG(expr, offset, default) | Get previous value | LAG(salary, 1) OVER (ORDER BY hire_date) |
 | LEAD(expr, offset, default) | Get next value | LEAD(salary, 1) OVER (ORDER BY hire_date) |
-| FIRST_VALUE(expr) | First value in partition | FIRST_VALUE(salary) OVER (PARTITION BY dept ORDER BY hire_date) |
-| LAST_VALUE(expr) | Last value in partition | LAST_VALUE(salary) OVER (...) |
-| NTH_VALUE(expr, n) | Nth value in partition | NTH_VALUE(salary, 2) OVER (...) |
+| FIRST_VALUE(expr) | First value in the frame | FIRST_VALUE(salary) OVER (PARTITION BY dept ORDER BY hire_date) |
+| LAST_VALUE(expr) | Last value in the frame | LAST_VALUE(salary) OVER (...) |
+| NTH_VALUE(expr, n) | Nth value in the frame, or NULL if it has fewer than n rows | NTH_VALUE(salary, 2) OVER (...) |
+
+With `ORDER BY`, the default frame ends at the last peer of the current row,
+not necessarily at the end of the partition. For example, compare the running
+last value with the final value for the whole partition:
+
+```sql
+SELECT seq,
+       last_value(amount) OVER (ORDER BY seq) AS running_last,
+       last_value(amount) OVER (ORDER BY seq ROWS BETWEEN UNBOUNDED PRECEDING
+                                               AND UNBOUNDED FOLLOWING) AS final_amount
+FROM (VALUES (1, 10), (2, 30), (3, 20)) AS payments(seq, amount)
+ORDER BY seq;
+```
+
+`running_last` returns 10, 30, 20; `final_amount` returns 20 on every row.
 
 ### Aggregate Window Functions
 
