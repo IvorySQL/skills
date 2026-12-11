@@ -272,9 +272,12 @@ FROM employees;
 |------|------|------|
 | `LEAD(expr, offset, default)` | Subsequent row | `LEAD(salary, 1) OVER (ORDER BY hire_date)` |
 | `LAG(expr, offset, default)` | Previous row | `LAG(salary, 1) OVER (ORDER BY hire_date)` |
-| `FIRST_VALUE(expr)` | First value in partition | `FIRST_VALUE(salary) OVER (PARTITION BY dept_id ORDER BY hire_date)` |
-| `LAST_VALUE(expr)` | Last value in partition | `LAST_VALUE(salary) OVER (...)` |
-| `NTH_VALUE(expr, n)` | Nth value | `NTH_VALUE(salary, 2) OVER (...)` |
+| `FIRST_VALUE(expr)` | First value in the window frame | `FIRST_VALUE(salary) OVER (PARTITION BY dept_id ORDER BY hire_date)` |
+| `LAST_VALUE(expr)` | Last value in the window frame | `LAST_VALUE(salary) OVER (...)` |
+| `NTH_VALUE(expr, n)` | Nth value in the window frame | `NTH_VALUE(salary, 2) OVER (...)` |
+
+See the [window frame example](aggregate-window.md#offset-functions) to get the
+last value for the entire partition rather than the current frame.
 
 ```sql
 -- Month-over-month growth
